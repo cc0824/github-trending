@@ -16,7 +16,7 @@ const stats = pairs => '<section class="stats">' + pairs.map(([label, value]) =>
   `<div><small>${label}</small><strong>${value}</strong></div>`).join("") + "</section>";
 
 function datePicker(options, selected) {
-  return `<label>快照日期<select id="date">${options.slice().reverse().map(d =>
+  return `<label>榜单日期<select id="date">${options.slice().reverse().map(d =>
     `<option ${d === selected ? "selected" : ""}>${d}</option>`).join("")}</select></label>`;
 }
 
@@ -27,9 +27,7 @@ function bindDate() {
   };
 }
 
-function movement(row) {
-  const yesterday = dayOffset(day, -1);
-  if (!days[yesterday]) return "昨日缺数据";
+function movement(row, yesterday) {
   const previous = findRow(yesterday, row.repo);
   if (!previous) return dates.some(d => d < yesterday && findRow(d, row.repo)) ? "回榜" : "新上榜";
   const diff = previous.rank - row.rank;
@@ -37,8 +35,8 @@ function movement(row) {
 }
 
 function persistentList(span) {
-  const start = dayOffset(day, 1 - span);
-  const collected = dates.filter(d => d >= start && d <= day);
+  const start = dayOffset(latest, 1 - span);
+  const collected = dates.filter(d => d >= start);
   const tally = new Map();
   for (const d of collected) {
     for (const row of rowsOn(d)) {
@@ -49,10 +47,27 @@ function persistentList(span) {
     }
   }
   const leaders = [...tally.values()].sort((a,b) => b.count-a.count || a.best-b.best || a.repo.localeCompare(b.repo));
-  document.querySelector("#bars").innerHTML = `<p class="muted">${start} 至 ${day} · 已采集 ${collected.length} / ${span} 天</p>` +
+  document.querySelector("#bars").innerHTML = `<p class="muted">${start} 至 ${latest} · 已采集 ${collected.length} / ${span} 天</p>` +
     leaders.slice(0,10).map(item => `<div class="barrow"><a href="${esc(href(item.repo,item.last))}">${esc(item.repo)}</a>
     <div class="track"><i style="width:${100 * item.count / span}%"></i></div>
     <small>${item.count} 天 · 最高 #${item.best} · 最近 ${item.last.slice(5)}</small></div>`).join("");
+}
+
+function archiveStats() {
+  const repos = new Set();
+  const repeatRepos = new Set();
+  for (const date of dates) {
+    const dailyRepos = new Set(rowsOn(date).map(row => id(row.repo)));
+    for (const repo of dailyRepos) {
+      if (repos.has(repo)) repeatRepos.add(repo);
+      repos.add(repo);
+    }
+  }
+  return stats([
+    ["累计上榜项目（去重）", number(repos.size)],
+    ["累计采集天数", number(dates.length)],
+    ["多次上榜项目数", number(repeatRepos.size)]
+  ]);
 }
 
 function dashboard() {
@@ -63,24 +78,46 @@ function dashboard() {
     return;
   }
   const rows = rowsOn(day);
-  app.innerHTML = `<div class="head"><div><h1>每日趋势</h1><p class="muted">GitHub 全语言日榜 · 最近采集 <span class="date">${days[latest].captured_at.slice(0,16).replace("T"," ")} UTC+8</span></p></div>${datePicker(dates,day)}</div>` +
-    stats([["上榜项目", rows.length], ["排名上升", days[dayOffset(day,-1)] ? rows.filter(r => movement(r).startsWith("↑")).length : "—"],
-           ["单项目最高新增 Star", number(rows.reduce((max,r) => r.stars_today == null ? max : Math.max(max ?? 0,r.stars_today),null))]]) +
-    `<section class="panel"><div class="sectionhead"><h2>当日榜单</h2><input id="search" aria-label="搜索项目" placeholder="搜索仓库或语言"></div>
-    <div class="scroll"><table><thead><tr><th>排名</th><th>项目</th><th>较昨日</th><th>语言</th><th>总 Star</th><th>当日新增</th></tr></thead><tbody></tbody></table></div></section>
+  const yesterday = dayOffset(day, -1);
+  const hasPrevious = Boolean(days[yesterday]);
+  const [, month, date] = day.split("-").map(Number);
+  app.innerHTML = `<div class="head"><div><h1>每日趋势</h1><p class="muted">GitHub 全语言日榜 · 最近采集 <span class="date">${days[latest].captured_at.slice(0,16).replace("T"," ")} UTC+8</span></p></div></div>` +
+    archiveStats() +
+    `<section class="panel"><div class="sectionhead"><h2>${month} 月 ${date} 日榜单 <small id="match-count" aria-live="polite"></small></h2><div class="filters">${datePicker(dates,day)}<input id="search" type="search" aria-label="搜索仓库、简介或语言" placeholder="搜索仓库、简介或语言"></div></div>
+    ${hasPrevious ? "" : '<p class="muted">缺少昨日榜单，暂无排名对比。</p>'}
+    <div class="scroll"><table><thead><tr><th>排名</th><th>较昨日变化</th><th>项目</th><th id="star-heading"><button type="button" class="sort-heading" id="star-sort" title="按新增 Star 从高到低排序">当日新增 Star <span aria-hidden="true">↕</span></button></th><th>总 Star</th><th>语言</th></tr></thead><tbody></tbody></table></div></section>
     <section class="panel"><div class="sectionhead"><h2>持续热门</h2><label>统计周期<select id="period"><option value="7">近 7 天</option><option value="30">近 30 天</option></select></label></div><div id="bars"></div></section>`;
+  let sortByStars = false;
   function filter() {
     const query = document.querySelector("#search").value.trim().toLowerCase();
-    const shown = rows.filter(r => id(r.repo + " " + r.language).includes(query));
+    const shown = rows.filter(r => id([r.repo, r.description, r.language].join(" ")).includes(query));
+    if (sortByStars) {
+      shown.sort((a, b) => (b.stars_today ?? -1) - (a.stars_today ?? -1) || a.rank - b.rank);
+    }
+    document.querySelector("#match-count").textContent = query ? `${shown.length} / ${rows.length} 个项目` : "";
     document.querySelector("tbody").innerHTML = shown.map(r =>
-      `<tr><td class="num">${r.rank}</td><td><a class="repo" href="${esc(href(r.repo,day))}">${esc(r.repo)}</a><p>${esc(r.description)}</p></td>
-      <td>${movement(r)}</td><td>${esc(r.language) || "—"}</td><td class="num">${number(r.stars_total)}</td><td class="num up">${number(r.stars_today)}</td></tr>`).join("") || '<tr><td colspan="6">没有匹配的项目</td></tr>';
+      `<tr><td class="num">#${r.rank}</td><td class="num">${hasPrevious ? movement(r, yesterday) : "—"}</td><td><a class="repo" href="${esc(href(r.repo,day))}">${esc(r.repo)}</a><p>${esc(r.description)}</p></td>
+      <td class="num up">${number(r.stars_today)}</td><td class="num">${number(r.stars_total)}</td><td>${esc(r.language) || "—"}</td></tr>`).join("") || '<tr><td colspan="6">没有匹配的项目</td></tr>';
   }
+  const sortButton = document.querySelector("#star-sort");
+  sortButton.onclick = () => {
+    sortByStars = !sortByStars;
+    sortButton.title = sortByStars ? "恢复原始排名" : "按新增 Star 从高到低排序";
+    sortButton.querySelector("span").textContent = sortByStars ? "↓" : "↕";
+    document.querySelector("#star-heading").setAttribute("aria-sort", sortByStars ? "descending" : "none");
+    filter();
+  };
   filter();
   bindDate();
-  persistentList(7);
+  const period = document.querySelector("#period");
+  period.value = params.get("period") === "30" ? "30" : "7";
+  persistentList(Number(period.value));
   document.querySelector("#search").oninput = filter;
-  document.querySelector("#period").onchange = e => persistentList(Number(e.target.value));
+  period.onchange = () => {
+    params.set("period", period.value);
+    history.replaceState(null, "", "?" + params);
+    persistentList(Number(period.value));
+  };
 }
 
 function chart(repo, end, field) {
