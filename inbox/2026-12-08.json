@@ -1,0 +1,167 @@
+{
+ "captured_at": "2026-12-08T13:39:46+08:00",
+ "scope": "daily/all-languages",
+ "complete": true,
+ "projects": [
+  {
+   "repo": "RinDig/icm-architect",
+   "rank": 1,
+   "description": "icm-architect 是一个遵循开放 Agent Skills 格式的智能体技能，把任意流程、想法或问题设计成 ICM（Interpretable Context Methodology）工作区——用编号文件夹承载执行顺序、用 Markdown 文件承载状态，让单个智能体靠读文件完成多智能体框架的工作，也可把现有文件夹重构为这种结构。",
+   "language": "Python",
+   "stars_total": 9170,
+   "stars_today": 1293,
+   "architecture": "icm-architect 是一个以文件组织为核心、没有常驻服务的 Agent Skill 仓库，智能体靠读写编号文件夹与 Markdown 文件完成多智能体框架的工作。\n\n- `SKILL.md`：方法入口，智能体先加载它，由它路由到其余文件\n- `references/`：各步骤按需阅读的细节规范\n- `assets/templates/`：工作区复制用的空白起步模板\n- `scripts/`：可选的 Python 3 标准库脚本，负责校验链接与输入路径、把工作区画成交互式图、生成索引、核对引文与来源\n\n一次典型操作：智能体读取 SKILL.md 后进入 Build 或 Restructure 模式。Build 从用户描述中提取阶段与检查点，用 sequence（编号步骤）、shelf（同构文件架）、catalog（向下指路的小文件）三种原语搭出最小工作区；Restructure 先审计现有文件夹、给每个文件分类（catalog/contract/factory/product/dead）、提出迁移映射待批准后再迁移校验。每步以 check（人、脚本或小模型）收尾，最终用 walk test 验证：一个无记忆的智能体仅凭文件就能定位、行动并报告状态。生成的工作区以 `AGENTS.md` 为入口，不绑定任何厂商。\n\n来源：[README.md](https://github.com/RinDig/icm-architect/blob/8bc2f5610d3843b3ffa31a142effe6b6337fef3c/README.md)、[仓库目录](https://github.com/RinDig/icm-architect/tree/8bc2f5610d3843b3ffa31a142effe6b6337fef3c)",
+   "examples": "### 让智能体按结构化流程管理重复性工作\n\n适合想让 Claude Code 等智能体管理一项重复性工作的开发者。输入是技能文件夹和一句自然语言需求，预期得到一个带编号步骤、检查点和 AGENTS.md 入口的纯文件夹工作区。\n\n1. 把 `icm-architect/` 文件夹放入客户端的技能目录：Claude Code 用 `~/.claude/skills/`（或项目内 `.claude/skills/`），Codex 用 `~/.agents/skills/`，Gemini CLI 可用 `gemini skills install` 加仓库 Git URL 安装\n2. 对智能体说 “ICM this”“structure this for agents” 或 “build me a workspace for X”\n3. 智能体按 SKILL.md 的 Build 流程搭出工作区，并用脚本校验链接与引文\n\n### 把混乱的资料库重构为智能体可理解的结构\n\n适合手头有混乱文件夹或仓库、想让其可被智能体可靠使用的团队。输入是现有目录，预期得到分类清晰、迁移可审计的新工作区。\n\n1. 同样安装技能后，要求智能体重构目标文件夹\n2. 智能体先审计并分类每个文件（catalog/contract/factory/product/dead），给出迁移映射\n3. 你批准映射后，智能体执行迁移并校验链接与引文\n\n来源：[README.md](https://github.com/RinDig/icm-architect/blob/8bc2f5610d3843b3ffa31a142effe6b6337fef3c/README.md)（Install 与 What it does 章节）"
+  },
+  {
+   "repo": "Niko1221/Strata",
+   "rank": 2,
+   "description": "Strata 是免费开源的本地 AI 应用，通过把 MoE 大模型的专家分布到显卡、内存和 SSD，让 Qwen4-35B-A3B、Qwen3.8-Flash-Next 等大模型在 Windows/Linux/Mac 消费级硬件上一键安装运行，支持聊天、写代码和图像，并向 Claude Code、Codex 等工具提供 OpenAI/Anthropic 兼容 API。",
+   "language": "C++",
+   "stars_total": 56620,
+   "stars_today": 2852,
+   "architecture": "Strata 是按运行形态分层的本地 AI 应用仓库，核心是把 MoE 大模型的专家分布到显卡、内存和 SSD，让大模型在消费级硬件上运行。\n\n- `app/`：桌面应用宿主（含 Web 前端资源）\n- `terminal/`：终端应用与监控界面\n- `engine/`：C++ 推理引擎，内含 third_party/ggml，NVIDIA 用 CUDA、AMD 用 HIP 编译同一引擎\n- `tools/`、`docs/`：辅助工具与文档（含 HOW_IT_WORKS 机制说明）\n\n核心机制（见 HOW_IT_WORKS）：模型的上万个专家全部驻留内存，显卡保留注意力等每 token 必算的权重和最常用的专家缓存并随对话自适应；显卡没有的专家由 CPU 用 AVX-512/AVX2 内核就地计算，与 GPU 并行；SSD 只存放按 token 少量读取的 n-gram 查找表。生成时用模型自带 MTP 层做“先猜后验”的投机解码，一次前向平均产出 2.4–3.2 个 token。一次典型流程：安装应用→首次启动按显卡下载引擎→选择模型包→对话时引擎按上述分层调度专家；运行 `strata connect` 可把本机 OpenAI/Anthropic 兼容 API 接入 Claude Code、Codex CLI 等编码工具。\n\n来源：[README.md](https://github.com/Niko1221/Strata/blob/7f7dda380ce302f21439c5ad7f94d854f6048afd/README.md)、[docs/HOW_IT_WORKS.md](https://github.com/Niko1221/Strata/blob/7f7dda380ce302f21439c5ad7f94d854f6048afd/docs/HOW_IT_WORKS.md)、[仓库目录](https://github.com/Niko1221/Strata/tree/7f7dda380ce302f21439c5ad7f94d854f6048afd)",
+   "examples": "### 在消费级 PC 上本地运行大模型\n\n适合有 12–24GB 显卡 PC 的普通开发者。输入是对应系统的安装包和一个模型 pack，预期在本机开始聊天，无需云端 API。\n\n1. 从 GitHub Releases 下载对应系统安装包（Windows exe / Linux AppImage / macOS dmg）\n2. 安装后选择一个模型 pack，如 Qwen4-35B-A3B 的 Strata Compact（11.49GB，面向 12GiB 显卡）\n3. 开始对话；README 说明每个 pack 最低可在 6GiB 显卡或 16GiB 内存的 Mac 上启动\n\n### 把本地模型接进编码智能体\n\n适合想让 Claude Code、Codex CLI 等工具使用本地模型的终端用户。输入是一行安装命令，预期获得可接入编码工具的本地 OpenAI/Anthropic 兼容 API。\n\n1. Linux/Mac 执行官方安装脚本：\n\n```sh\ncurl -fsSL --connect-timeout 15 --max-time 120 https://github.com/Niko1221/Strata/releases/latest/download/install.sh -o install.sh && sh install.sh\n```\n\n2. 运行 `strata launch`，按提示下载并启动模型\n3. 运行 `strata connect` 查看 Claude Code、Codex CLI、OpenCode 等工具的接入配置\n\n来源：[README.md](https://github.com/Niko1221/Strata/blob/7f7dda380ce302f21439c5ad7f94d854f6048afd/README.md)（Install/Hardware/Tools 章节）"
+  },
+  {
+   "repo": "bitcoin/bitcoin",
+   "rank": 3,
+   "description": "Bitcoin Core 是比特币网络的参考实现全节点软件，连接 P2P 网络下载并完整验证区块与交易，可选构建钱包和图形界面，是运行比特币节点和参与协议开发的基础代码库。",
+   "language": "C++",
+   "stars_total": 92120,
+   "stars_today": 573,
+   "architecture": "Bitcoin Core 是比特币网络的参考实现全节点软件，仓库为 integration/staging 单树（monotree）结构。\n\n- `src/`：节点、共识验证、钱包等 C++ 主体代码，单元测试在 `src/test/`\n- `test/`：Python 编写的回归与集成测试\n- `doc/`：构建说明（build-*.md）与开发者笔记\n- `depends/`、`cmake/`、`CMakeLists.txt`：构建体系\n- `contrib/`、`ci/`：辅助脚本与持续集成\n\nGUI 在 bitcoin-core/gui 仓库单独开发，但各 monotree 仓库的 master 分支保持一致。一次典型开发/运行流程：按 doc/build-*.md 用 CMake 构建出节点程序，节点连上 P2P 网络逐块下载并完整验证；开发者改动代码后用 `ctest` 跑单元测试、用 `build/test/functional/test_runner.py` 跑功能测试，CI 保证每个 PR 在 Windows/Linux/macOS 上通过后才合并；正式版本从 release 分支打 tag 发布。翻译经 Transifex 定期同步，不接受直接 PR。\n\n来源：[README.md](https://github.com/bitcoin/bitcoin/blob/eae1f9b168cb67fbf7c023e42efa944813ece25a/README.md)、[仓库目录](https://github.com/bitcoin/bitcoin/tree/eae1f9b168cb67fbf7c023e42efa944813ece25a)",
+   "examples": "### 运行一个完整验证的比特币节点\n\n适合想自行验证比特币交易与区块的用户。输入是官方二进制或源码构建环境，预期得到一个连接 P2P 网络、完整验证历史的节点。\n\n1. 普通用户从 bitcoincore.org/en/download/ 获取可立即使用的二进制版本\n2. 开发者按 `doc/` 中的构建说明（build-*.md）从源码编译\n\n### 给 Bitcoin Core 贡献代码\n\n适合想参与协议开发的工程师。输入是代码改动与配套测试，预期改动经多平台 CI 与他人测试后合入。\n\n1. 阅读 CONTRIBUTING.md 与 doc/developer-notes.md\n2. 为新代码编写 `src/test` 下的单元测试，本地用 `ctest` 验证\n3. 需要回归/集成测试时运行 `build/test/functional/test_runner.py`\n4. 提交 PR；README 强调这是安全攸关项目，改动应由作者之外的人测试，大型或高风险改动建议在 PR 描述中附测试计划\n\n来源：[README.md](https://github.com/bitcoin/bitcoin/blob/eae1f9b168cb67fbf7c023e42efa944813ece25a/README.md)（Development Process 与 Testing 章节）"
+  },
+  {
+   "repo": "thesysdev/openui",
+   "rank": 4,
+   "description": "OpenUI 是生成式 UI 的开放标准与全栈框架：用紧凑、流式优先的 OpenUI Lang（比 JSON 省最多 67% token）让大模型生成结构化界面，并提供 React、Vue、Svelte、Angular、SwiftUI、Jetpack Compose 渲染运行时，以及把同一输出编译成 Slack/Teams/Discord/Telegram/WhatsApp 原生交互消息的能力。",
+   "language": "TypeScript",
+   "stars_total": 20864,
+   "stars_today": 1306,
+   "architecture": "OpenUI 是生成式 UI 的开放标准与全栈框架，仓库为 pnpm monorepo，核心在 `packages/` 下按职责拆包。\n\n- `lang-core`：零框架依赖的解析器、提示词生成与运行时求值层\n- `react-lang`/`vue-lang`/`svelte-lang`/`angular-lang`/`swift-lang`/`kotlin-lang`：各框架的组件定义与流式渲染绑定\n- `react-ui`：预置聊天布局与两套内置组件库；`react-headless`：无头聊天状态与流式适配器\n- `channels`：把 OpenUI Lang 编译为 Slack Block Kit、Teams Adaptive Cards 等原生消息\n- `langchain`：对接 LangChain/LangGraph 经 AG-UI 流式输出；`openui-cli`：脚手架与提示词生成\n- `spec/`、`examples/`、`docs/`、`benchmarks/`：语言规范、示例、文档与基准\n\n一次典型数据流（README 的 How it works）：定义或复用组件库→由组件库生成系统提示词→发给 LLM→模型流式返回 OpenUI Lang（比 JSON 省最多 67% token）→Renderer 随 token 到达逐步解析渲染成实时 UI，交互结果再回流到应用。\n\n来源：[README.md](https://github.com/thesysdev/openui/blob/8c5d67df8ea34ecd9faffa43907274b861752f35/README.md)、[仓库目录](https://github.com/thesysdev/openui/tree/8c5d67df8ea34ecd9faffa43907274b861752f35)",
+   "examples": "### 快速搭建生成式 UI 聊天应用\n\n适合想快速搭一个能生成图表、表单等界面的 AI 聊天应用的前端团队。输入是一条脚手架命令或两个 npm 包，预期得到带流式渲染的可运行起点。\n\n1. 新建项目：运行 `npx @openuidev/cli@latest create --name genui-chat-app`，得到带流式渲染、内置组件库和 OpenUI Lang 支持的可运行起点\n2. 或在现有 React 项目中集成：`npm install @openuidev/react-lang @openuidev/react-ui`\n\n### 让聊天机器人输出原生交互卡片\n\n适合想让 Slack/Teams 里的机器人用原生交互卡片而非 Markdown 回答的团队。输入是模型输出的 OpenUI Lang，预期得到平台原生消息组件，用户点击后消息原地更新。\n\n1. 安装 `@openuidev/channels`\n2. 用它把模型输出编译为 Slack Block Kit、Teams Adaptive Cards 等对应平台的消息组件\n\n来源：[README.md](https://github.com/thesysdev/openui/blob/8c5d67df8ea34ecd9faffa43907274b861752f35/README.md)（Quick Start 与 Packages 章节）"
+  },
+  {
+   "repo": "Infisical/infisical",
+   "rank": 5,
+   "description": "Infisical 是开源的安全基础设施平台，在一个系统里管理应用密钥（版本、轮换、防泄漏）、密钥扫描、X.509 证书与私有 CA、KMS 加密密钥、特权访问管理（PAM），以及让 AI 智能体经代理调用 API 而不接触真实凭据的 Agent Vault。",
+   "language": "TypeScript",
+   "stars_total": 33163,
+   "stars_today": 582,
+   "architecture": "Infisical 是前后端一体的 monorepo，在一个系统里管理应用密钥、证书、KMS、特权访问与 AI 智能体凭据代理。\n\n- `backend/`：服务端（API、各产品域逻辑）\n- `frontend/`：Web 控制台\n- `sink/`：把密钥注入运行环境；`nginx/`：入口代理\n- `docker-compose.prod.yml`、`helm-charts/`、`docker-swarm/`、`cloudformation/`：多种自托管部署形态\n- `docs/`、`DESIGN.md`：文档与设计说明；`e2e/`、`tests/`：测试\n\n一次典型使用流程：用 docker compose 启动平台→在 localhost:80 创建账号与项目→按环境（开发/生产）录入密钥→应用侧通过 SDK、CLI、Kubernetes Operator 或 Infisical Agent 在运行时取用或注入密钥，Secret Syncs 再把密钥同步到 GitHub/Vercel/AWS 等平台；机器身份用 Kubernetes/AWS/OIDC 等方式认证，RBAC 与审计日志贯穿所有操作。Agent Vault 场景中，智能体的请求经代理在网络边界附加真实凭据，智能体本身拿不到密钥。\n\n来源：[README.md](https://github.com/Infisical/infisical/blob/86665fcdedb1b3dd82b0c84c5fc764c1858306f0/README.md)、[仓库目录](https://github.com/Infisical/infisical/tree/86665fcdedb1b3dd82b0c84c5fc764c1858306f0)",
+   "examples": "### 自托管一套密钥管理平台\n\n适合想自托管密钥管理的团队。输入是装有 Git 和 Docker 的机器，预期在本地获得可管理多项目、多环境密钥的 Web 平台。\n\n1. 按 README 的 Linux/macOS 命令启动：\n\n```console\ngit clone https://github.com/Infisical/infisical && cd \"$(basename $_ .git)\" && cp .env.example .env && docker compose -f docker-compose.prod.yml up\n```\n\n2. 打开 http://localhost:80 创建账号，开始管理各项目、各环境的密钥\n\n### 扫描并阻止代码中的密钥泄漏\n\n适合担心代码里泄漏密钥的开发者。输入是本地 git 仓库，预期得到全历史扫描结果并拦截含密钥的提交。\n\n1. 用 Infisical CLI 运行 `infisical scan --verbose` 扫描整个 git 历史（支持 140+ 种密钥类型）\n2. 运行 `infisical scan install --pre-commit-hook` 安装 pre-commit 钩子，拦截含密钥的提交\n\n来源：[README.md](https://github.com/Infisical/infisical/blob/86665fcdedb1b3dd82b0c84c5fc764c1858306f0/README.md)（Run Infisical locally 与 Scan and prevent secret leaks 章节）"
+  },
+  {
+   "repo": "jesdga95/basalt",
+   "rank": 6,
+   "description": "Basalt 是专为 NVIDIA Blackwell GPU（sm_120，含 DGX Spark/GB10）优化的本地大模型推理引擎，把放不进显存的 MoE 专家放进系统内存，支持 Qwen3.8-Flash-Next、DeepSeek-V4.1-Flash、Qwen4-35B-A3B 等模型，服务端兼容 OpenAI 和 Anthropic API。",
+   "language": "C++",
+   "stars_total": 4166,
+   "stars_today": 523,
+   "architecture": "Basalt 是从 Strata fork 而来（MIT）、专为 NVIDIA Blackwell GPU（sm_120，含 DGX Spark/GB10）优化的 CMake 组织 C++ 推理工程。\n\n- `src/`、`include/basalt/`：引擎实现与公共头文件\n- `serve/`：API 服务层（OpenAI/Anthropic 兼容）\n- `tools/`：产出 basalt-bench（基准）、basalt-probe（诊断）、basalt-vision（视觉）等配套程序\n- `cmake/`：构建配置；`docs/`：按运行、模型、精度、架构分目录的文档\n- `tests/`、requirements*.txt：质量套件与 Python 依赖\n\n一次典型流程：用 `-DBASALT_MODELS=all`（或指定模型 id）CMake 构建出 `bin/basalt`→用 hf 命令下载 `.basalt` 模型包→在 `basalt_config.json` 里声明模型路径、GPU 编号与 peer 模式、int8 KV、resident-experts 等→`bin/basalt serve --config basalt_config.json` 在 127.0.0.1 起服务，客户端走 OpenAI/Anthropic 协议访问。MoE 专家常驻内存、显存放不下的部分由引擎调度，多数模型默认启用 drafter 投机解码，支持 PDF/图像乃至视频输入（需 --vision 与 FFmpeg）。\n\n来源：[README.md](https://github.com/jesdga95/basalt/blob/e522e11b36a369e3176d6ec400c7d9eda9f13e15/README.md)、[仓库目录](https://github.com/jesdga95/basalt/tree/e522e11b36a369e3176d6ec400c7d9eda9f13e15)",
+   "examples": "### 在 Blackwell 显卡上本地跑 Qwen3.8-Flash-Next\n\n适合有 RTX 50 系 Blackwell 显卡的开发者。输入是源码构建环境与官方模型包，预期在 8080 端口获得 OpenAI/Anthropic 兼容服务（也可直接用 Releases 的预编译包）。\n\n1. 按 README Quick start 构建并下载模型：\n\n```sh\ngit clone https://github.com/jesdga95/basalt && cd basalt\ncmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBASALT_MODELS=all\ncmake --build build\npip install -r requirements.txt\nhf download jesdga/Qwen3.8-Flash-Next-Basalt Qwen3.8-FN-NVFP4-DQ6_K.basalt --local-dir models\n```\n\n2. 把设置写入 `basalt_config.json`：\n\n```json\n{\n  \"version\": 2,\n  \"models\": [{ \"model\": \"models/Qwen3.8-FN-NVFP4-DQ6_K.basalt\", \"gpu\": \"0,1\", \"gpu-mode\": \"peer\", \"kv\": \"int8\" }],\n  \"engine\": { \"resident-experts\": true },\n  \"server\": { \"port\": 8080 }\n}\n```\n\n3. 启动服务：`bin/basalt serve --config basalt_config.json`\n\n### 用配置控制显存与专家驻留\n\n想把长上下文模型接入现有工具的用户，可调整配置中的 `\"kv\": \"int8\"` 与 `\"engine\"` 下的 `\"resident-experts\": true` 来控制显存占用与专家驻留，预期在有限显存下运行更大模型；更多组合见 docs/configuration/examples.md。\n\n来源：[README.md](https://github.com/jesdga95/basalt/blob/e522e11b36a369e3176d6ec400c7d9eda9f13e15/README.md)（Quick start 与配置示例）"
+  },
+  {
+   "repo": "magnitudedev/magnitude",
+   "rank": 7,
+   "description": "Magnitude 是 Apache 2.0 开源推理引擎，把模型分层铺在 GPU、内存和 NVMe SSD 上并预测预取 MoE 专家，配合按芯片自动调优的内核与投机解码，让大模型在日常 Mac 和 PC（Apple Silicon/NVIDIA/AMD/Intel 甚至纯 CPU）上运行，一键接入 Pi、OpenCode、Codex 等智能体。",
+   "language": "Rust",
+   "stars_total": 12056,
+   "stars_today": 1026,
+   "architecture": "Magnitude 是 Bun/Turborepo 管理的多语言 monorepo，核心是把模型分层铺在 GPU、内存和 NVMe SSD 上并预测预取 MoE 专家的 Rust 推理引擎。\n\n- `inference/`：Rust 推理引擎核心（rust-toolchain.toml 固定工具链），负责分层专家调度——显存放共享层和最常用专家、内存放下一层高频专家、SSD 放其余，每个 token 前预测并逐级预取\n- `desktop/`：桌面应用；`cli/`：无界面命令行\n- `web/`、`packages/`：前端与共享包\n- `packaging/docker/`：容器化部署；`docs/`：文档\n\n一次典型流程：安装应用或 CLI→引擎先给机器做画像并推荐合适模型→下载 Hugging Face 上受支持家族的 GGUF 模型时在你的具体芯片上自动编译调优内核并配对最佳投机解码 drafter→起 OpenAI 兼容 API 服务→一键连接 Pi、OpenCode、Hermes、Claude Code 等智能体。运行中 KV 内存随空闲动态收缩、SSD 读取为只读直读，不影响系统响应。\n\n来源：[README.md](https://github.com/magnitudedev/magnitude/blob/7e00001e61cbd4c9ed42d17fe598a3d451301646/README.md)、[仓库目录](https://github.com/magnitudedev/magnitude/tree/7e00001e61cbd4c9ed42d17fe598a3d451301646)",
+   "examples": "### 在日常 Mac/PC 上免费私有地跑大模型\n\n适合想在办公 Mac 或家用 PC 上本地运行开源大模型的用户。输入是对应平台安装包，预期硬件评估后下载推荐模型即可对话，提示词、文件和模型全部留在本机、无 token 费用。\n\n1. 从 magnitude.dev 下载对应平台安装包（macOS dmg、Windows exe、Linux deb/rpm/pacman）\n2. 应用评估硬件并推荐模型，下载后即可对话\n\n### 在服务器上给编码智能体提供本地后端\n\n适合想给 Codex、Cline 等编码智能体配本地模型后端的运维/开发者。输入是一行安装命令或 Docker 部署，预期获得 OpenAI 兼容 API 供智能体接入。\n\n1. 只装 CLI：macOS/Linux 执行 `curl -fsSL https://magnitude.dev/install.sh | sh`，Windows PowerShell 执行 `irm https://magnitude.dev/install.ps1 | iex`\n2. 或按文档用 Docker 部署\n3. 通过 OpenAI 兼容 API 或一键集成接入 Codex、Cline 等工具\n\n来源：[README.md](https://github.com/magnitudedev/magnitude/blob/7e00001e61cbd4c9ed42d17fe598a3d451301646/README.md)（Get started 与 FAQ 章节）"
+  },
+  {
+   "repo": "unslothai/unsloth",
+   "rank": 8,
+   "description": "Unsloth 是首个集运行与训练于一体的本地模型桌面应用，支持在 Windows/Linux/WSL/macOS 上用 NVIDIA、AMD、Intel GPU、CPU 及 Vulkan 后端运行和微调 LLM、扩散、嵌入等模型（微调快 2 倍、省 70% 显存且无精度损失），并可把本地模型一键接入 Claude Code、Codex 等智能体。",
+   "language": "Python",
+   "stars_total": 82211,
+   "stars_today": 483,
+   "architecture": "Unsloth 仓库同时容纳桌面产品与 Python 训练库，集运行与训练于一体，支持多平台多后端运行和微调 LLM、扩散、嵌入等模型。\n\n- `studio/`：桌面应用（Unsloth Studio）的界面与本地服务\n- `unsloth/`：核心 Python 库（训练与推理优化内核，微调快 2 倍、省 70% 显存且无精度损失）\n- `unsloth_cli/`、`cli.py`、`unsloth-cli.py`：命令行入口\n- `docker/`、`install.sh`/`install.ps1`、`build.sh`：多种安装形态\n- `tests/`、`scripts/`：质量与发布支撑\n\n一次典型流程：安装桌面应用（或 install.sh）→在界面中下载并运行 GGUF/MLX/NVFP4/FP8 等格式的模型→需要微调时用 LoRA/QLoRA/全参/RL(GRPO/DPO) 训练，Data Recipes 从 PDF/CSV/DOCX 构建数据集→导出 GGUF 等格式部署。作为服务时暴露 OpenAI 兼容 API，`unsloth start` 把 Claude Code/Codex 直接指向本地模型，支持工具调用、浏览器/电脑操作、沙箱限制文件访问、局域网或 Cloudflare HTTPS 远程访问。\n\n来源：[README.md](https://github.com/unslothai/unsloth/blob/df6e20ac5451aa34b2a46eba30d2bd069833b7a4/README.md)、[仓库目录](https://github.com/unslothai/unsloth/tree/df6e20ac5451aa34b2a46eba30d2bd069833b7a4)",
+   "examples": "### 让 Claude Code 用本地模型干活\n\n适合想让编码智能体走本地模型的用户。输入是一行安装命令和模型标识，预期 Claude Code 以该本地模型启动（默认带 Bash/Read/Edit/Write 工具）。\n\n1. macOS/Linux/WSL 安装：`curl -fsSL https://unsloth.ai/install.sh | sh`（Windows 用 `irm https://unsloth.ai/install.ps1 | iex`）\n2. 运行 `unsloth start claude --model unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS`\n3. 日常小改动可用 `unsloth start claude --lean` 模式缩小上下文\n\n### 微调并导出自己的模型\n\n适合想定制模型的开发者。输入是训练数据（可用 Data Recipes 从 PDF/CSV/DOCX 构建），预期得到微调后可部署的模型文件。\n\n1. 按 README 的 Train & Deploy 选择 LoRA、QLoRA、全参微调、预训练或 RL/GRPO/DPO/FP8 训练\n2. 训练后导出 GGUF、NVFP4、FP8 等格式部署；官方提供各模型的免费 Colab notebook 供上手\n\n来源：[README.md](https://github.com/unslothai/unsloth/blob/df6e20ac5451aa34b2a46eba30d2bd069833b7a4/README.md)"
+  },
+  {
+   "repo": "jundot/omlx",
+   "rank": 9,
+   "description": "oMLX 是为 Apple Silicon 优化的 MLX 大模型推理服务器，提供连续批处理和内存热层+SSD 冷层的分层 KV 缓存（重启后仍可复用），从 macOS 菜单栏和 Web 管理面板管理多模型常驻/换入换出，适合给 Claude Code 等编码工具提供本地模型服务。",
+   "language": "Python",
+   "stars_total": 25059,
+   "stars_today": 305,
+   "architecture": "oMLX 是为 Apple Silicon 优化的 MLX 大模型推理服务器，提供连续批处理和内存热层+SSD 冷层的分层 KV 缓存。\n\n- `omlx/`：Python 主体包（推理服务、模型管理、自定义 Metal 内核 custom_kernels）\n- `apps/`：macOS 菜单栏应用与 omlx-cuda-helper 等配套程序\n- `Formula/`：Homebrew 安装配方；`packaging/`、`scripts/`：打包发布\n- `docs/`：分布式集群、KV 压缩等专题文档\n\n服务层基于 mlx-lm 的 BatchGenerator 做连续批处理；KV 缓存按块管理、支持前缀共享与 Copy-on-Write，热层放内存、冷层以 safetensors 落 SSD，命中前缀时从磁盘恢复而非重算，可选 Affine4/8 压缩。一次典型流程：`omlx serve --model-dir ~/models` 启动→自动发现子目录中的 LLM/VLM/嵌入/重排模型→客户端连 `http://localhost:8000/v1`（OpenAI 兼容）→多模型按 LRU 淘汰、可 pin 常驻、按模型设 TTL，进程内存上限防止系统 OOM。管理面板 `/admin` 提供监控、聊天、基准、HuggingFace 模型下载和一键接入 OpenClaw/OpenCode/Codex/Copilot 等集成，实验特性支持经 Ring/Thunderbolt RDMA 把模型切分到多台 Mac。\n\n来源：[README.md](https://github.com/jundot/omlx/blob/98d291e52c3b2edd6007a5a35a2b8c1c986968b5/README.md)、[仓库目录](https://github.com/jundot/omlx/tree/98d291e52c3b2edd6007a5a35a2b8c1c986968b5)",
+   "examples": "### 从菜单栏管理 Mac 上的本地模型\n\n适合想图形化管理本地模型的 Mac 用户。输入是 Releases 的 .dmg，预期三步完成配置并从菜单栏控制服务。\n\n1. 从 Releases 下载 .dmg 拖入 Applications\n2. 欢迎页三步完成模型目录、服务启动和首个模型下载\n3. 应用同时安装 `~/.omlx/bin/omlx` CLI shim，终端和 Apple Shortcuts 也能控制服务\n\n### 给 Claude Code 配可复用长上下文的本地后端\n\n适合受反复重算长上下文困扰的 Claude Code 用户。输入是 Homebrew 安装与服务启动，预期历史上下文跨请求复用、长 prefill 不超时。\n\n1. 安装（需完整 Xcode，否则去掉 --with-custom-kernel 参数）：\n\n```bash\nbrew tap jundot/omlx https://github.com/jundot/omlx\nbrew install jundot/omlx/omlx --with-custom-kernel\n```\n\n2. 运行 `omlx start` 起后台服务（崩溃自动重启）\n3. 按 README 接入 Claude Code：oMLX 向其报告真实上下文窗口以正确触发 auto-compact，SSE keep-alive 避免长 prefill 超时，冷热 KV 缓存让历史上下文跨请求复用（重启后仍可复用）\n\n来源：[README.md](https://github.com/jundot/omlx/blob/98d291e52c3b2edd6007a5a35a2b8c1c986968b5/README.md)"
+  },
+  {
+   "repo": "lukasz-madon/awesome-remote-job",
+   "rank": 10,
+   "description": "awesome-remote-job 是一份持续维护的远程工作资源精选清单，汇总远程求职板与聚合器、有远程基因的公司、面试准备、工具、社区、法律财务等资料，帮想找远程工作的人一站式定位可靠资源。",
+   "language": "",
+   "stars_total": 54601,
+   "stars_today": 1780,
+   "architecture": "awesome-remote-job 是资料合集型仓库，没有可执行代码，主文件 README.md 即产品。\n\n- README.md：按目录组织成 Articles & Posts、Videos、Books、Job boards、Job boards aggregators、Housing、Relocation Incentives、Interviewing、Newsletters、Podcasts、Companies with \"remote DNA\"、Q&A、Communities、Conferences、Tools（细分 HR/沟通/项目管理）、Law & Finance 等章节，每条目是带链接和一句话说明的列表项\n- README.es/fr/ja/zh.md：西班牙语、法语、日语、简体中文翻译版本\n- CONTRIBUTING.md、`.github/`：贡献规范与配套流程\n\n更新方式是社区驱动：贡献者点击 README.md 的编辑（铅笔）图标修改后提交 PR，按 CONTRIBUTING.md 的规范审核合入。一次典型使用：从目录跳到 Job boards 或 Companies with \"remote DNA\" 章节，顺着链接找到目标招聘页。\n\n来源：[README.md](https://github.com/lukasz-madon/awesome-remote-job/blob/d7c1d773841358f72212c4c1a123adff6af56c78/README.md)、[仓库目录](https://github.com/lukasz-madon/awesome-remote-job/tree/d7c1d773841358f72212c4c1a123adff6af56c78)",
+   "examples": "### 定位可靠的远程求职资源\n\n适合想找远程工作的开发者。输入是 README 目录，预期快速锁定招聘站点、长期远程公司与面试准备资料。\n\n1. 打开 README 的 Table of Contents，进入 Job boards 与 Job boards aggregators 章节挑选招聘站点\n2. 对照 Companies with \"remote DNA\" 章节直接锁定长期远程的公司投递\n3. 面试前查 Interviewing 章节的准备资料\n\n### 补充未被收录的远程资源\n\n适合发现优质资源想回馈社区的贡献者。输入是一条符合规范的条目，预期经维护者审核后合入清单。\n\n1. 按 README 顶部指引点击 README.md 的铅笔图标编辑\n2. 遵循 CONTRIBUTING.md 的贡献规范提交 pull request，等待维护者审核\n\n来源：[README.md](https://github.com/lukasz-madon/awesome-remote-job/blob/d7c1d773841358f72212c4c1a123adff6af56c78/README.md)"
+  },
+  {
+   "repo": "flectar/mail",
+   "rank": 11,
+   "description": "Flectar Mail 是用 Rust 从零构建的原生邮件/日历/联系人客户端，空闲私有内存约 20MB、秒开，邮件 HTML 用 Rust 渲染器 Blitz 而非 WebView 渲染（不执行邮件脚本），本地优先可离线，支持 Gmail/Outlook 及 IMAP/POP3/SMTP/JMAP/CalDAV/CardDAV，覆盖 Windows/macOS/Linux/Android/iOS。",
+   "language": "Rust",
+   "stars_total": 3212,
+   "stars_today": 270,
+   "architecture": "Flectar Mail 是用 Rust 从零构建的原生邮件/日历/联系人客户端，仓库为 Cargo workspace，核心设计是本地优先的数据路径。\n\n- `crates/`：拆分各功能库；`src/`：应用主体\n- `ui/`：界面（配套 .agents/skills/slint 表明 UI 基于 Slint）\n- `platform/`：各操作系统适配（含 Android/iOS）\n- `lang/`：多语言文案；`packaging/`、`fastlane/`：分发\n- `docs/`：性能测量方法与功能细节；`build.rs`：构建驱动\n\n账户（Gmail/Outlook/M365 或标准 IMAP/POP3/JMAP，日历 CalDAV、联系人 CardDAV）同步到本地数据库，离线可用；打开邮件时由 Rust 管线用 Blitz 在 CPU 或 GPU 上渲染 HTML/CSS，邮件永不进 WebView、脚本不执行，远程图片默认拦截防跟踪像素。一次典型流程：添加账户→本地同步→统一收件箱按会话线程分组浏览，标签页、档案（Work/Personal）与账户配色组织多账户；桌面端还支持经 GnuPG 的 OpenPGP/MIME 签名加密。README 提醒 Rust 渲染器尚属实验性，复杂邮件可能渲染不全。\n\n来源：[README.md](https://github.com/flectar/mail/blob/4624c3aa81939d988ceef4c2d9935c3ea5ca1515/README.md)、[仓库目录](https://github.com/flectar/mail/tree/4624c3aa81939d988ceef4c2d9935c3ea5ca1515)",
+   "examples": "### 换用轻量原生邮件客户端\n\n适合受够了 Electron/WebView 邮件客户端内存占用的用户。输入是安装包和邮箱账户，预期获得空闲私有内存约 20MB、秒开的客户端。\n\n1. 从 GitHub Releases 安装后添加 Gmail 或 IMAP 账户即可使用\n2. README 的性能表给出同邮箱实测：空闲私有内存 19.6–19.8MiB，约为 Thunderbird 的十二分之一；测量方法公开在 docs/performance.md 可自行复核\n\n### 从 Thunderbird 或 K-9 Mail 迁移\n\n适合想保留历史邮件换客户端的用户。输入是原客户端数据或标准邮件归档，预期邮件与账户在本地继续离线可用。\n\n1. 按 README 的 Importing accounts and mail 功能导入 Thunderbird、K-9 Mail、mbox、.eml、maildir、Apple Mail 或 ZIP 归档\n2. 迁移后邮件与账户在本地继续离线可用\n\n来源：[README.md](https://github.com/flectar/mail/blob/4624c3aa81939d988ceef4c2d9935c3ea5ca1515/README.md)"
+  },
+  {
+   "repo": "jackwener/OpenCLI",
+   "rank": 12,
+   "description": "OpenCLI 把任意网站变成命令行接口：通过浏览器桥接扩展和本地守护进程复用你已登录的 Chrome，让 AI 智能体或人类以确定性命令导航、点击、填表、提取和截图，内置 Bilibili、知乎、小红书、Reddit、HackerNews、Twitter/X 等站点适配器。",
+   "language": "JavaScript",
+   "stars_total": 32350,
+   "stars_today": 124,
+   "architecture": "OpenCLI 把任意网站变成命令行接口，通过浏览器桥接复用已登录的 Chrome，让 AI 智能体或人类以确定性命令操作网页。\n\n- `src/`：CLI 与适配层实现（npm 包 @jackwener/opencli）\n- `extension/`：Chrome Browser Bridge 扩展；`clis/`：站点适配器（Bilibili、知乎、小红书、Reddit、HackerNews、Twitter/X 等）\n- `skills/`：opencli-browser、opencli-adapter-author 等智能体技能\n- `cli-manifest.json`：命令能力登记；`docs/`、`cases/`、`tests/`：指南、案例与测试\n\n运行链路：CLI↔本地守护进程（按需自启）↔Chrome 扩展↔已登录页面，因此命令直接复用浏览器登录态。命令遵循统一 JSON 契约：成功返回 `{\"ok\":true,\"data\":...}`，失败返回带 code/message/hint 的错误对象并非零退出，日志走 stderr。三种用法在同一界面：内置适配器一条命令出结果；智能体装上 opencli-browser 技能后用 `opencli browser` 原语操作任意页面（--session 划定页面作用域）；配合 adapter-author 技能从侦察、字段解码到 `opencli adapter test` 端到端写新适配器，插件可经 `opencli plugin install github:user/repo` 分发。\n\n来源：[README.md](https://github.com/jackwener/OpenCLI/blob/98c19c700fcd811027515a0d026f9083f6800322/README.md)、[仓库目录](https://github.com/jackwener/OpenCLI/tree/98c19c700fcd811027515a0d026f9083f6800322)",
+   "examples": "### 在脚本或 CI 里稳定获取网站数据\n\n适合想要确定性命令而非实时浏览器会话的开发者。输入是 Node>=20.18.1 环境与浏览器扩展，预期得到 JSON 格式的结构化结果。\n\n1. 安装 CLI：`npm install -g @jackwener/opencli`\n2. 从 Chrome Web Store 安装 OpenCLI Browser Bridge 扩展\n3. 运行 `opencli doctor` 验证连通\n4. 执行内置适配器命令：\n\n```bash\nopencli list\nopencli hackernews top --limit 5\nopencli bilibili hot --limit 5\n```\n\n### 让编码智能体操作需要登录的网站\n\n适合想让 Claude Code/Cursor 操作已登录网站的团队。输入是 opencli-browser 技能与会话名，预期智能体在划定作用域内打开页面、点击、填表、提取并关闭会话。\n\n1. 安装 opencli-browser 技能\n2. 智能体执行 `opencli browser open https://example.com --session research` 打开页面\n3. 用点击/填表/提取原语完成任务，结束时 `opencli browser close --session research` 关闭会话\n4. 多 Chrome profile 可用 `opencli profile list/rename/use` 指定\n\n来源：[README.md](https://github.com/jackwener/OpenCLI/blob/98c19c700fcd811027515a0d026f9083f6800322/README.md)（Quick Start 与 Agent command contract 章节）"
+  },
+  {
+   "repo": "ChromeDevTools/chrome-devtools-mcp",
+   "rank": 13,
+   "description": "chrome-devtools-mcp 是 Chrome DevTools 官方推出的 MCP 服务器兼 CLI，让 Claude、Cursor、Copilot 等编码智能体控制并检查真实 Chrome：用 Puppeteer 可靠自动化、录制性能 trace 并提炼可执行的优化建议、分析网络请求/控制台/截图。",
+   "language": "TypeScript",
+   "stars_total": 61856,
+   "stars_today": 432,
+   "architecture": "chrome-devtools-mcp 是 Chrome DevTools 官方的 MCP 服务器兼 CLI，让编码智能体控制并检查真实 Chrome，TypeScript 工程。\n\n- `src/`：MCP 服务器与工具实现（基于 puppeteer 驱动 Chrome，动作后自动等待结果）\n- `skills/`：教智能体用 DevTools 的技能包（a11y 审计、cookie 调试、LCP 优化、内存泄漏排查、故障排除等）\n- `docs/`：工具参考与客户端配置指南；`tests/`：质量保障\n- `mcp.json`、`server.json`、各 *-plugin 目录：多客户端接入描述\n\n一次典型流程：MCP 客户端按配置以 `npx -y chrome-devtools-mcp@latest` 启动服务器→智能体首次调用需要浏览器的工具时自动拉起 Chrome→执行导航、截图、网络/控制台检查或录制 performance trace；性能工具可把 trace URL 发给 Google CrUX API 补充真实用户数据（--no-performance-crux 关闭）。同一包还带 `chrome-devtools` CLI，可在终端直接调工具。注意：服务器把浏览器内容暴露给 MCP 客户端，官方仅支持 Chrome/Chrome for Testing；用量统计默认开启，可用 --no-usage-statistics 退出。\n\n来源：[README.md](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/f5ca95af0bbf0a909f0d5a142c591f598399d58a/README.md)、[仓库目录](https://github.com/ChromeDevTools/chrome-devtools-mcp/tree/f5ca95af0bbf0a909f0d5a142c591f598399d58a)",
+   "examples": "### 让编码智能体诊断网页性能\n\n适合想让 Claude、Cursor、Copilot 等智能体分析网页性能的开发者。输入是 MCP 客户端配置和一句验证提示词，预期客户端打开浏览器录制性能 trace 并给出分析。\n\n1. 在 MCP 客户端加入配置：\n\n```json\n{\n  \"mcpServers\": {\n    \"chrome-devtools\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"chrome-devtools-mcp@latest\"]\n    }\n  }\n}\n```\n\n2. 输入 README 的验证提示词 “Check the performance of https://developers.chrome.com”\n\n### 不接 MCP、纯终端做浏览器自动化\n\n适合想在终端直接调用 DevTools 工具的用户。输入是全局安装的 npm 包，预期完成导航、截图并停止会话。\n\n```sh\nnpm i chrome-devtools-mcp@latest -g\nchrome-devtools navigate_page 1 --url \"https://developers.chrome.com\"\nchrome-devtools take_screenshot 1 --filePath screenshot.png\nchrome-devtools stop\n```\n\n来源：[README.md](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/f5ca95af0bbf0a909f0d5a142c591f598399d58a/README.md)（Getting started 与 CLI 章节）"
+  },
+  {
+   "repo": "avelino/awesome-go",
+   "rank": 14,
+   "description": "awesome-go 是社区维护的 Go 框架、库与软件精选清单，按 Actor 模型、AI、CLI、数据库等上百个分类整理优质 Go 生态项目，并用自动化测试保障收录质量，是 Go 开发者选型的第一站。",
+   "language": "Go",
+   "stars_total": 198285,
+   "stars_today": 219,
+   "architecture": "awesome-go 是“清单即产品、测试守质量”的 Go 生态精选清单仓库。\n\n- README.md：按 Actor 模型、AI、CLI、数据库等上百个分类目录收录条目（每条带链接与简介）\n- `main.go`、`main_test.go`、`maturity_test.go`、`stale_repositories_test.go`：Go 编写的校验程序，检查 README 链接格式与可达性、项目成熟度、是否长期停更\n- `tmpl/`、`netlify.toml`：网站模板与发布配置，把清单渲染为 awesome-go.com\n- `.github/`：CI 在每次 PR 上跑这些测试；`pkg/`：支撑代码\n- CONTRIBUTING.md：收录标准\n\n一次典型流转：贡献者按 CONTRIBUTING.md 提 PR 在对应分类加条目→CI 运行链接/成熟度/停滞仓库测试→维护者审核合入→Netlify 自动重建网站。使用者则按分类浏览 README 或网站，直达项目仓库评估选型。\n\n来源：[README.md](https://github.com/avelino/awesome-go/blob/55112b70a7c07ee7b348b57efadbe849af50abfb/README.md)、[仓库目录](https://github.com/avelino/awesome-go/tree/55112b70a7c07ee7b348b57efadbe849af50abfb)",
+   "examples": "### 为项目挑选 Go 框架或库\n\n适合要做技术选型的 Go 开发者。输入是分类目录，预期快速比较候选项目并进入其仓库评估。\n\n1. 打开 README 的 Contents 展开分类目录，跳到 Command Line 或对应分类\n2. 比较各条目的一句话简介后点链接进入项目仓库进一步评估\n3. 也可在 awesome-go.com 网站上浏览同样内容\n\n### 推荐优质 Go 库收录\n\n适合想回馈社区的贡献者。输入是符合收录标准的条目 PR，预期经 CI 与人工审核后进入清单。\n\n1. 先读 CONTRIBUTING.md 的收录要求\n2. 按格式在 README.md 对应分类提交 PR\n3. 若发现已不再维护或不合适的项目，同样欢迎提 PR 修正，CI 的成熟度与停滞检测会辅助把关\n\n来源：[README.md](https://github.com/avelino/awesome-go/blob/55112b70a7c07ee7b348b57efadbe849af50abfb/README.md)、[仓库目录](https://github.com/avelino/awesome-go/tree/55112b70a7c07ee7b348b57efadbe849af50abfb)"
+  },
+  {
+   "repo": "tt-a1i/archify",
+   "rank": 15,
+   "description": "Archify 是一个装在 Claude Code、Codex、Cursor 等智能体里的技能，把想法、计划或代码库变成可交互的 HTML 可视化：10 种图表类型、4 种风格的单页解答（Explainer）、架构诊断、带 1080p 视频的故事讲解和 PR/MR 走查，产物是单个可探索、可定制、可分享的 HTML 文件。",
+   "language": "JavaScript",
+   "stars_total": 105728,
+   "stars_today": 712,
+   "architecture": "Archify 是装在编码智能体里的技能，把想法、计划或代码库变成可交互的单个 HTML 可视化文件。\n\n- `archify/`：Agent Skill 核心（SKILL.md 定义工作流，schemas/ 定义类型化 JSON 图源，examples/ 提供范例）\n- `viewer/`：把类型化 JSON 渲染成交互 HTML 的渲染器\n- `website/`：官网与 Proof Lab 画廊（收录全部 checked-in 场景、JSON 源与校验回执）\n- `docs/`：authoring cookbook 与案例；`integrations/`：Hermes、DeepSeek Harness 等社区集成\n- `benchmarks/`、`test/`：质量支撑\n\n一次典型流程：把技能装进 `~/.claude/skills/` 等目录→用自然语言描述想法或让智能体读某个仓库→智能体产出符合 schema 的类型化 JSON 图源→经渲染与校验生成单个交互 HTML，代码证据锚定到具体 commit 可点开源码卡片→继续用“加个认证”“高亮缓存未命中路径”“换浅色主题”等对话迭代。Explainer 模式结论先行、每块面板回答一个问题，引用编号来源，可导出长图或 PDF；架构图可选 layout.mode: auto 自动布局。\n\n来源：[README.md](https://github.com/tt-a1i/archify/blob/a8f69f75e66591625aa3921ebd53667c80d80185/README.md)、[仓库目录](https://github.com/tt-a1i/archify/tree/a8f69f75e66591625aa3921ebd53667c80d80185)",
+   "examples": "### 把系统流程讲给团队\n\n适合想可视化讲解系统流程的开发者。输入是自然语言描述，预期得到可交互的时序/架构图并可持续对话细化。\n\n1. 让智能体按 llms.txt 安装 Archify\n2. 发送 README 示例提示词：\n\n```text\nUse Archify to diagram a web request: Browser calls the API,\nthe API checks Redis, and a cache miss queries PostgreSQL and fills the cache.\n```\n\n3. 用 “Highlight the cache-miss path”“Add authentication”“Switch to the light theme” 继续细化\n\n### 排查线上疑难并产出可分享报告\n\n适合需要一份可分享排查报告的工程师。输入是问题描述，预期得到结论先行的单页 Explainer：分面板给出原因假设与排查步骤、配图与编号引用，可导出 PNG/PDF 分享。\n\n1. 发送 README 示例提示词：\n\n```text\nUse Archify to answer as one page: our API's P99 went from 80 ms to 600 ms\nwhile the mean barely moved. What is the likely cause, and how should we investigate?\n```\n\n2. 得到单页 Explainer 后导出 PNG/PDF 分享\n\n来源：[README.md](https://github.com/tt-a1i/archify/blob/a8f69f75e66591625aa3921ebd53667c80d80185/README.md)"
+  },
+  {
+   "repo": "BitterSecurity/Decepticon",
+   "rank": 16,
+   "description": "Decepticon 是开源的自主红队（渗透测试）智能体，用 Docker Compose 在本地拉起 LiteLLM、PostgreSQL、Neo4j、LangGraph 和沙箱等服务驱动 CLI/TUI 执行攻击任务，在 XBOW 验证基准上通过 102/104（98.08%），也可经 MCP 接入 Claude Code/Codex 或作为 Python SDK 二次开发。",
+   "language": "Python",
+   "stars_total": 8692,
+   "stars_today": 684,
+   "architecture": "Decepticon 是开源的自主红队（渗透测试）智能体，仓库正整体向 Rust 移植，当前 OSS 版是 Python 为主的客户端-运行时架构。\n\n- `clients/`：终端 CLI/TUI\n- `runtime/`、`containers/`、docker-compose*.yml：核心服务栈——LiteLLM（模型代理）、PostgreSQL（状态）、Neo4j（攻击链知识图谱）、Skillogy（技能）、LangGraph（智能体编排）和沙箱（命令执行）；BloodHound CE、Sliver C2、REA/Ghidra 等专家负载按需启动\n- `packages/`：发布到 PyPI 的客户端 SDK，提供 agent 工厂、中间件、工具与技能，LLM 调用和沙箱执行经 HTTP 路由到运行时服务（DECEPTICON_LLM__PROXY_URL、SANDBOX_URL）\n- `skills/decepticon/`：给外部编码智能体的操作指南\n- `benchmark/`、`tests/`、`docs/`：评测与文档（XBOW 验证基准通过 102/104，98.08%）\n\n一次典型流程：安装脚本装好启动器→`decepticon onboard` 配置模型提供方/API key/模型档案→`decepticon` 拉起核心栈进入交互 CLI→用 /plan 进入规划、/mode red|blue 切换红队攻击或蓝队调查、/sessions /resume 管理会话；目标授权与 engagement 边界由会话管理约束。\n\n来源：[README.md](https://github.com/BitterSecurity/Decepticon/blob/7dc600e21ab1c95def03165ef12342174da5e8f2/README.md)、[仓库目录](https://github.com/BitterSecurity/Decepticon/tree/7dc600e21ab1c95def03165ef12342174da5e8f2)",
+   "examples": "### 在授权环境里跑自主渗透测试\n\n适合有授权目标的安全团队。输入是模型提供方配置与目标授权，预期核心服务栈启动后在终端 CLI 中执行攻击任务。\n\n1. macOS/Linux/WSL2 安装并启动（Windows 用 `irm https://decepticon.red/install.ps1 | iex`）：\n\n```bash\ncurl -fsSL https://decepticon.red/install | bash\ndecepticon onboard\ndecepticon\n```\n\n2. 进入交互 CLI 后输入 / 浏览命令开始任务\n\n### 把红队能力接进编码智能体或自研产品\n\n适合想复用红队能力的开发者。输入是运行中的 Decepticon 服务，预期 Claude Code/Codex 经 MCP 调用，或自研产品经 SDK 二次开发。\n\n1. 启动 Decepticon 后注册 MCP：`claude mcp add --scope user decepticon -- decepticon mcp serve`（Codex 用 `codex mcp add decepticon -- decepticon mcp serve`）\n2. 运行 `decepticon skill install` 给智能体装操作指南\n3. 二次开发则 `pip install \"decepticon[neo4j]\"` 获得带攻击链图谱工具的客户端 SDK，指向 Docker 栈或自建运行时服务\n\n来源：[README.md](https://github.com/BitterSecurity/Decepticon/blob/7dc600e21ab1c95def03165ef12342174da5e8f2/README.md)（Install 与 Use as a library 章节）"
+  }
+ ]
+}
