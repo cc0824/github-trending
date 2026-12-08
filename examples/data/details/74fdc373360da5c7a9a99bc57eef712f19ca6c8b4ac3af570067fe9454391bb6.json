@@ -1,1 +1,0 @@
-{"architecture":"读取日志流，解析时间戳，再按日期分组写入索引。","examples":"### 回顾昨日失败的任务\n\n```sh\nrelay summary --yesterday\n```","images":{},"readme":"# demo/relay\n\n按日期归档任务日志，定位每日运行异常。\n\n| 用法 | 说明 |\n| --- | --- |\n| --help | 查看命令列表 |"}

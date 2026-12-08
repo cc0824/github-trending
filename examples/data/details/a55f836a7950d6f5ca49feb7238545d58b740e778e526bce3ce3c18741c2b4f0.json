@@ -1,1 +1,0 @@
-{"architecture":"读取数据后按列推断类型，渲染器导出 HTML。","examples":"### 从数据文件生成报告\n\n```sh\nprism render metrics.json\n```","images":{},"readme":"# demo/prism\n\n为数据集生成可分享的静态图表。\n\n| 用法 | 说明 |\n| --- | --- |\n| --help | 查看命令列表 |"}

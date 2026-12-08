@@ -1,6 +1,12 @@
 # GitHub 趋势档案
 
-双击 `dashboard.html` 查看正式榜单，双击 `examples/dashboard.html` 体验含五期虚构数据的演示。可按日期查看榜单、搜索仓库或语言，点仓库名进入当天的项目详情。页面所需的脚本、图表和样式随项目提供，直接从本地文件读取。
+在项目目录运行以下命令启动本地服务，使用 Python 3.9+，无需安装依赖。
+
+```sh
+python3 server.py
+```
+
+打开[正式看板](http://127.0.0.1:8765/)或[演示看板](http://127.0.0.1:8765/examples/)。服务只监听本机地址。可用 `--port` 指定端口，按 Ctrl+C 停止。刷新页面会重新读取本地归档。
 
 ## 接入每日 10 点的采集任务
 
@@ -27,21 +33,18 @@ python3 /Users/zhaoxin/code/github-trending/trending.py import /实际输出目�
 | repo、rank | 必填。仓库全名 owner/name 以及从 1 开始的整数排名。传整个榜单，仓库唯一、排名连续。仓库地址由全名生成。 |
 | description、language | 简介、主要语言，字符串。 |
 | stars_total、stars_today | 总 Star 及页面显示的当日新增 Star，非负整数。未知可省略或填 null。 |
-| readme、architecture、examples | README 原文、架构解读、使用场景及示例，各自为 Markdown 字符串，支持代码块、表格等。 |
-| images | 可选对象。将 Markdown 中使用的图片地址映射到输入 JSON 所在目录下的图片文件，如 `{"docs/demo.png":"attachments/demo.png"}`。标准输入以当前目录为基准。支持 PNG、JPEG、WebP、GIF。 |
-
-图片在导入时复制到本地归档。若采集器未保存某张配图，阅读页显示替代文字。主动点击 GitHub 仓库或文档外链会打开相应网站。
+| architecture、examples | 架构解读、使用场景及示例，均为 Markdown 字符串。可引用 README 和官方文档链接。 |
 
 ## 历史记录与指标
 
-- `data/daily/` 按天保存排名、指标和详情版本引用；`data/details/` 和 `data/images/` 按内容摘要去重。相同文本可以由多天的快照引用，修改后的文本产生新版本。
+- 每日完整快照写入 `data/daily/YYYY-MM-DD.json`，每个项目的架构解读与使用示例跟随当日指标保存。
 - 排名变化与前一自然日比较；前一日缺失时显示“昨日缺数据”。“回榜”表示之前采集到过该仓库，“新上榜”表示此前归档中没有记录。
 - 持续热门按所选日期之前（含当天）的 7 或 30 个自然日内上榜天数排序，同天数按最佳名次优先，最多展示十个项目。页面同时给出实际采集天数。
 - 详情页按所选日期显示对应版本及截至当日的 30 天趋势。排名第 1 在最上方。缺少观测值时图表留空；已观测的零值保留。
 - 收藏某次快照可直接保存详情页地址。移除详情页地址中的 `date` 参数，即可始终查看该仓库最近一次上榜记录。
 
-## 备份与重建
+## 备份与恢复
 
-备份整个项目目录即可保留可直接浏览的看板。归档的原始数据在 `data/daily/`、`data/details/` 和 `data/images/`；恢复这些目录后执行 `python3 trending.py build` 可重建缺失的详情脚本和榜单索引，再刷新浏览器。导入使用文件锁串行执行，并在详情就绪后原子替换榜单索引。
+备份 `data/daily/` 即可保留全部榜单和项目解读。恢复后运行 `python3 trending.py build` 可校验每日归档。
 
 Markdown 渲染使用随项目分发的 Marked，许可证位于 `assets/vendor/marked-LICENSE.md`。

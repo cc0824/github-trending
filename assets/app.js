@@ -1,11 +1,9 @@
 "use strict";
 const app = document.querySelector("#app");
-const days = window.snapshots || {};
-const dates = Object.keys(days).sort();
+let days, dates, latest, day;
 const params = new URLSearchParams(location.search);
 const requested = params.get("date");
-const latest = dates.at(-1);
-const day = dates.includes(requested) ? requested : latest;
+
 const id = name => name.toLowerCase();
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch =>
   ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[ch]);
@@ -119,9 +117,24 @@ function chart(repo, end, field) {
 
 // Parse Markdown in an inert template. Copy only supported presentation nodes
 // into the page, recreating links and archived image URLs explicitly.
-function markdown(source, repo, images) {
+function detailTokens(source) {
+  const tokens = marked.lexer(source);
+  if (source.includes("\n") || tokens.length !== 1 || tokens[0].type !== "paragraph") return tokens;
+
+  // Older snapshots contain one paragraph with section labels embedded in prose.
+  // Leave inline code, links and other Markdown tokens intact.
+  const sections = /(^|[。！？])\s*(场景[一二三四五六七八九十\d]+|来源|主要模块|运行链路|一次典型(?:使用流程|流程|流转|操作|使用))[：:]/g;
+  const formatted = tokens[0].tokens.map(token => {
+    if (token.type !== "text") return token.raw;
+    return token.raw.replace(sections, "$1\n\n### $2\n\n")
+      .replace(/([。！？])(?=[\u3400-\u9fff])/g, "$1\n\n");
+  }).join("");
+  return marked.lexer(formatted);
+}
+
+function markdown(source, repo) {
   const template = document.createElement("template");
-  template.innerHTML = marked.parse(source || "");
+  template.innerHTML = marked.parser(detailTokens(source || ""));
   const allowed = new Set("p br hr h1 h2 h3 h4 h5 h6 pre code b i s em strong del ul ol li table thead tbody tr th td blockquote details summary kbd".split(" "));
   function copy(node) {
     if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.data);
@@ -129,11 +142,7 @@ function markdown(source, repo, images) {
     if (["style","script","iframe","object","template"].includes(tag)) return document.createTextNode("");
     let element = document.createDocumentFragment();
     if (tag === "img") {
-      const file = images[node.getAttribute("src")];
-      if (!/^[a-f0-9]{64}\.(png|jpe?g|webp|gif)$/.test(file || "")) return document.createTextNode(node.getAttribute("alt") || "图片未归档");
-      element = document.createElement("img");
-      element.src = "data/images/" + file;
-      element.alt = node.getAttribute("alt") || "";
+      return document.createTextNode(node.getAttribute("alt") || "");
     } else if (tag === "a") {
       try {
         const url = new URL(node.getAttribute("href"), "https://github.com/"+repo+"/blob/HEAD/");
@@ -165,27 +174,35 @@ function project() {
   <div class="head"><div><h1>${esc(row.repo)}</h1><p>${esc(row.description)}</p>
   <a href="https://github.com/${esc(row.repo)}">GitHub 仓库 ↗</a> · ${esc(row.language)||"语言未知"}</div>${datePicker(available,selected)}</div>` +
     stats([["当日排名","#"+row.rank],["总 Star",number(row.stars_total)],["当日新增",number(row.stars_today)]]) +
-    `<nav><a href="#examples">使用场景</a><a href="#architecture">架构解读</a><a href="#trend">热度趋势</a><a href="#readme">README 原文</a></nav>
+    `<nav><a href="#examples">使用场景</a><a href="#architecture">架构解读</a><a href="#trend">热度趋势</a></nav>
     <section class="panel" id="examples"><h2>使用场景与示例</h2><div class="md"></div></section>
     <section class="panel" id="architecture"><h2>架构解读</h2><div class="md"></div></section>
     <div class="charts" id="trend"><section class="panel"><h2>近 30 天排名</h2>${chart(repo,selected,"rank")}</section>
-    <section class="panel"><h2>每日新增 Star</h2>${chart(repo,selected,"stars_today")}</section></div>
-    <details class="panel" id="readme"><summary>README 原文</summary><div class="md"></div></details>`;
+    <section class="panel"><h2>每日新增 Star</h2>${chart(repo,selected,"stars_today")}</section></div>`;
   bindDate();
-  const readme = document.querySelector("#readme");
-  document.querySelector('a[href="#readme"]').onclick = () => { readme.open = true; };
-  if (location.hash === "#readme") readme.open = true;
-  const script = document.createElement("script");
-  script.src = "data/view/"+row.version+".js";
-  script.onload = () => {
-    const content = window.projectDetail;
-    for (const key of ["examples","architecture","readme"]) {
-      document.querySelector("#"+key+" .md").append(markdown(content[key] || "本次采集未提供此项。",row.repo,content.images));
-    }
-  };
-  script.onerror = () => document.querySelectorAll(".md").forEach(el => { el.textContent = "详情文件读取失败，请运行 python3 trending.py build 后刷新。"; });
-  document.head.append(script);
+  for (const key of ["examples", "architecture"]) {
+    document.querySelector("#"+key+" .md").append(markdown(row[key] || "本次采集未提供此项。", row.repo));
+  }
+
 }
 
-if (document.body.dataset.page === "project") project();
-else dashboard();
+async function readJSON(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(String(response.status));
+  return response.json();
+}
+
+async function start() {
+  if (location.protocol === "file:") {
+    app.textContent = "请在项目目录运行 python3 server.py，再打开 http://127.0.0.1:8765/。";
+    return;
+  }
+  days = await readJSON("api/snapshots");
+  dates = Object.keys(days).sort();
+  latest = dates.at(-1);
+  day = dates.includes(requested) ? requested : latest;
+  if (document.body.dataset.page === "project") project();
+  else dashboard();
+}
+
+start().catch(() => { app.textContent = "无法加载榜单，请检查本地服务和归档文件后刷新。"; });
