@@ -1,0 +1,1 @@
+window.projectDetail={"architecture":"笔记目录 → 文本解析 → SQLite 索引 → 关键词检索。\n\n此次解读补充：文件更新时间用于判断是否重建索引。","examples":"### 检索本地笔记\n\n```sh\natlas search 本地部署\n```","images":{},"readme":"# demo/atlas\n\n把目录中的 Markdown 笔记整理成可搜索的离线索引。\n\n| 用法 | 说明 |\n| --- | --- |\n| --help | 查看命令列表 |"};

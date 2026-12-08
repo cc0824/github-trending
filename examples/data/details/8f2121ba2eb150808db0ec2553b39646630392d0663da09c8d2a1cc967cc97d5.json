@@ -1,0 +1,1 @@
+{"architecture":"扫描器读取媒体元数据，归档器按日期写入相册。","examples":"### 整理旅行相册\n\n```sh\nmoss album photos/\n```","images":{},"readme":"# demo/moss\n\n扫描本地图片并按拍摄日期整理相册。\n\n| 用法 | 说明 |\n| --- | --- |\n| --help | 查看命令列表 |"}

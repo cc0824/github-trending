@@ -1,0 +1,41 @@
+name: Import trending snapshots
+on:
+  push:
+    branches: [main]
+    paths: ['inbox/*.json']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trending-import-main
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Import pending snapshots and publish the dashboard data
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            # Always process the latest inbox, including files from coalesced runs.
+            status=0
+            python3 sync_inbox.py || status=$?
+            git add -A -- data
+            if [[ -d inbox ]]; then git add -u -- inbox; fi
+            if git diff --cached --quiet; then exit "$status"; fi
+            git commit -m "Archive GitHub Trending snapshots"
+            if git push origin HEAD:main; then exit "$status"; fi
+            if [[ "$attempt" == 3 ]]; then exit 1; fi
+            # This is a disposable runner. Rebuild from the new branch tip.
+            git fetch origin main
+            git checkout -f -B main FETCH_HEAD
+          done

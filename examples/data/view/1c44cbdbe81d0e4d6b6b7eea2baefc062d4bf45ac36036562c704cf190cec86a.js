@@ -1,0 +1,1 @@
+window.projectDetail={"architecture":"扫描器收集路径和摘要，比较模块生成变更清单。","examples":"### 发布前检查资源变化\n\n```sh\nfern diff old/ new/\n```","images":{},"readme":"# demo/fern\n\n在终端比较两个目录的文件变化。\n\n| 用法 | 说明 |\n| --- | --- |\n| --help | 查看命令列表 |"};

@@ -1,0 +1,51 @@
+{
+  "complete": true,
+  "captured_at": "2026-12-08T10:00:00+08:00",
+  "scope": "daily/all-languages",
+  "projects": [
+    {
+      "repo": "demo/atlas",
+      "language": "Python",
+      "rank": 1,
+      "description": "把目录中的 Markdown 笔记整理成可搜索的离线索引。",
+      "stars_total": 1200,
+      "stars_today": 115,
+      "architecture": "笔记目录 → 文本解析 → SQLite 索引 → 关键词检索。\n\n此次解读补充：文件更新时间用于判断是否重建索引。",
+      "examples": "### 检索本地笔记\n\n```sh\natlas search 本地部署\n```",
+      "readme": "# demo/atlas\n\n把目录中的 Markdown 笔记整理成可搜索的离线索引。\n\n| 用法 | 说明 |\n| --- | --- |\n| --help | 查看命令列表 |"
+    },
+    {
+      "repo": "demo/prism",
+      "language": "TypeScript",
+      "rank": 2,
+      "description": "为数据集生成可分享的静态图表。",
+      "stars_total": 1746,
+      "stars_today": 102,
+      "architecture": "读取数据后按列推断类型，渲染器导出 HTML。",
+      "examples": "### 从数据文件生成报告\n\n```sh\nprism render metrics.json\n```",
+      "readme": "# demo/prism\n\n为数据集生成可分享的静态图表。\n\n| 用法 | 说明 |\n| --- | --- |\n| --help | 查看命令列表 |"
+    },
+    {
+      "repo": "demo/moss",
+      "language": "Python",
+      "rank": 3,
+      "description": "扫描本地图片并按拍摄日期整理相册。",
+      "stars_total": 2292,
+      "stars_today": 89,
+      "architecture": "扫描器读取媒体元数据，归档器按日期写入相册。",
+      "examples": "### 整理旅行相册\n\n```sh\nmoss album photos/\n```",
+      "readme": "# demo/moss\n\n扫描本地图片并按拍摄日期整理相册。\n\n| 用法 | 说明 |\n| --- | --- |\n| --help | 查看命令列表 |"
+    },
+    {
+      "repo": "demo/fern",
+      "language": "Rust",
+      "rank": 4,
+      "description": "在终端比较两个目录的文件变化。",
+      "stars_total": 1473,
+      "stars_today": 76,
+      "architecture": "扫描器收集路径和摘要，比较模块生成变更清单。",
+      "examples": "### 发布前检查资源变化\n\n```sh\nfern diff old/ new/\n```",
+      "readme": "# demo/fern\n\n在终端比较两个目录的文件变化。\n\n| 用法 | 说明 |\n| --- | --- |\n| --help | 查看命令列表 |"
+    }
+  ]
+}
